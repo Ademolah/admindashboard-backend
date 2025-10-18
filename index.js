@@ -15,7 +15,24 @@ const app = express();
 
 
 app.use(express.json({ limit: '200kb' }));
-app.use(cors());
+// app.use(cors());
+const allowedOrigins = [
+  "http://localhost:5050",
+  "https://admin-dashboard-ten-wheat-22.vercel.app",
+  "https://www.admin-dashboard-ten-wheat-22.vercel.app",
+  
+];
+
+app.use(cors({
+  origin: function (origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error("CORS not allowed for this origin"));
+    }
+  },
+  credentials: true
+}))
 if (process.env.NODE_ENV !== 'production') app.use(morgan('dev'));
 // connect
 mongoose.connect(process.env.MONGO_URI, {
